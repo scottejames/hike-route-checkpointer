@@ -10,6 +10,7 @@ patterns.
 | Document | Covers |
 |---|---|
 | [`architecture-overview.md`](./architecture-overview.md) | The foundational patterns everything else builds on: why this migration happened, the local-first-with-optional-sync pattern for `Route`/`Checkpoint`/`UserSettings`, why Amplify Data's `defaultAuthorizationMode` is `'userPool'` directly here (unlike `beths-gang`), and the `MapContext` ref pattern for commanding Leaflet's imperative map from React components. Start here. |
+| [`hikeviewer-integration.md`](./hikeviewer-integration.md) | **Exploratory, branch `rnd/hikeviewer-integration`.** Why and how HikeViewer's hike-management data (staff, kit list, contacts, scoring, safety plan, risk assessment) is being absorbed into this app's Amplify schema and UI, the `Event`/`Checkpoint` schema design and its JSON-blob boundaries, and the three deliberately unreconciled overlaps with this app's own computed schedule/distance/speed values. |
 
 ## Keeping this useful
 

@@ -21,6 +21,13 @@ const schema = a.schema({
   // to gain values over time — same reasoning as every plain-string field in
   // beths-gang's schema (a hyphenated value would be illegal in an enum, and adding a
   // member is a breaking schema change; a string field's accepted values are not).
+  //
+  // name/activity/checkpointOpenTime/staff/planningJson are HikeViewer-derived planning
+  // fields (see designs/hikeviewer-integration.md) — all optional since existing rows
+  // predate them. planningJson stays one blob rather than N scalar columns: Checkpoint
+  // is high-cardinality (a row per checkpoint) and HikeViewer's own YAML already nests
+  // this data flatly with no sub-grouping, so matching that shape keeps a future YAML
+  // round-trip a direct mapping instead of a reshaping step.
   Checkpoint: a
     .model({
       sequence: a.integer().required(),
@@ -31,6 +38,11 @@ const schema = a.schema({
       timestamp: a.string(),
       waypointType: a.string().required(),
       status: a.string(),
+      name: a.string(),
+      activity: a.string(),
+      checkpointOpenTime: a.string(),
+      staff: a.json(),
+      planningJson: a.json(),
     })
     .authorization((allow) => [allow.owner()]),
 
@@ -42,6 +54,34 @@ const schema = a.schema({
       targetSpeedMph: a.float().required(),
       checkpointStopMinutes: a.integer().required(),
       startTime: a.string(),
+    })
+    .authorization((allow) => [allow.owner()]),
+
+  // HikeViewer-derived hike-management data (see designs/hikeviewer-integration.md) —
+  // one record per signed-in user, same singleton/upsert pattern as UserSettings, since
+  // this app has no multi-hike concept. Typed scalars cover headline data worth reading
+  // directly; the rest is one a.json() blob per HikeViewer YAML section this app has no
+  // reason to query field-by-field (unlike Route.geojson, this data is the app's own
+  // domain — it just isn't worth a DynamoDB column per leaf field for data nothing here
+  // queries server-side). Each blob's shape mirrors its HikeViewer YAML section 1:1.
+  Event: a
+    .model({
+      name: a.string(),
+      date: a.string(),
+      organisation: a.string(),
+      startLocation: a.string(),
+      finishLocation: a.string(),
+      totalDistanceMiles: a.float(),
+      emergencyInTouchNumber: a.string(),
+      firstTeamSpeedMph: a.float(),
+      slowestTeamSpeedMph: a.float(),
+      eventDetailsJson: a.json(),
+      kitListJson: a.json(),
+      contactsJson: a.json(),
+      staffInstructionsJson: a.json(),
+      safetyPlanJson: a.json(),
+      riskAssessmentJson: a.json(),
+      scoringJson: a.json(),
     })
     .authorization((allow) => [allow.owner()]),
 });
