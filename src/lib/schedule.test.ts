@@ -88,4 +88,18 @@ describe('getScheduledCheckpoints', () => {
 
     expect(scheduled.every((checkpoint) => checkpoint.arrivalTime === '')).toBe(true);
   });
+
+  it('prefers a checkpoint\'s planning name over the auto-generated displayName', () => {
+    const scheduled = getScheduledCheckpoints([STRAIGHT_ROUTE], [makeCheckpoint({ name: 'A272 Foxhill Roundabout' })], SETTINGS);
+
+    const userCheckpoint = scheduled.find((checkpoint) => checkpoint.kind === 'user');
+    expect(userCheckpoint?.displayName).toBe('A272 Foxhill Roundabout');
+  });
+
+  it('falls back to the auto-generated displayName when no name is set', () => {
+    const scheduled = getScheduledCheckpoints([STRAIGHT_ROUTE], [makeCheckpoint({})], SETTINGS);
+
+    const userCheckpoint = scheduled.find((checkpoint) => checkpoint.kind === 'user');
+    expect(userCheckpoint?.displayName).toBe('Checkpoint 1');
+  });
 });

@@ -406,7 +406,7 @@ export function getScheduledCheckpoints(routes: RouteRecord[], checkpoints: Chec
     .map((checkpoint, index) => ({
       ...checkpoint,
       kind: 'via',
-      displayName: `Via ${index + 1}`,
+      displayName: checkpoint.name || `Via ${index + 1}`,
       sourceFilename: checkpoint.filename,
       stopMinutes: 0,
       legTravelMinutes: null,
@@ -420,7 +420,7 @@ export function getScheduledCheckpoints(routes: RouteRecord[], checkpoints: Chec
     .map((checkpoint, index) => ({
       ...checkpoint,
       kind: 'user',
-      displayName: `Checkpoint ${index + 1}`,
+      displayName: checkpoint.name || `Checkpoint ${index + 1}`,
       sourceFilename: checkpoint.filename,
       stopMinutes: 0,
       legTravelMinutes: null,
