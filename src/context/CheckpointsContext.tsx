@@ -6,7 +6,7 @@ import { readStored } from '../lib/localStorage';
 import { useSignedOutMirror } from '../hooks/useSignedOutMirror';
 import { revokeCheckpointThumbnail } from '../lib/photos';
 import { formatSixFigureGridRef } from '../lib/gridref';
-import type { CheckpointRecord, WaypointType } from '../lib/types';
+import type { CheckpointPlanningData, CheckpointRecord, StaffMember, WaypointType } from '../lib/types';
 import type { Schema } from '../../amplify/data/resource';
 
 const STORAGE_KEY = 'hike-route-checkpointer:checkpoints';
@@ -29,6 +29,11 @@ function toBackendInput(checkpoint: CheckpointRecord) {
     timestamp: checkpoint.timestamp || null,
     waypointType: checkpoint.waypointType,
     status: checkpoint.status || null,
+    name: checkpoint.name || null,
+    activity: checkpoint.activity || null,
+    checkpointOpenTime: checkpoint.checkpointOpenTime || null,
+    staff: checkpoint.staff ?? null,
+    planningJson: checkpoint.planningJson ?? null,
   };
 }
 
@@ -46,6 +51,11 @@ function fromBackendItem(item: BackendCheckpoint): CheckpointRecord {
     thumbnailUrl: '',
     waypointType: item.waypointType === 'via' ? 'via' : 'checkpoint',
     status: item.status ?? '',
+    name: item.name ?? undefined,
+    activity: item.activity ?? undefined,
+    checkpointOpenTime: item.checkpointOpenTime ?? undefined,
+    staff: (item.staff as StaffMember[] | null) ?? undefined,
+    planningJson: (item.planningJson as CheckpointPlanningData | null) ?? undefined,
   };
 }
 
@@ -59,6 +69,7 @@ interface CheckpointsContextValue {
   addCheckpointFromPhoto: (checkpoint: CheckpointRecord) => void;
   addManualCheckpoint: (latitude: number, longitude: number, waypointType?: WaypointType) => CheckpointRecord;
   setWaypointType: (id: string, waypointType: WaypointType) => void;
+  updateCheckpointDetails: (id: string, patch: Partial<CheckpointRecord>) => void;
   removeCheckpoint: (id: string) => void;
 }
 
@@ -156,6 +167,18 @@ export function CheckpointsProvider({ children }: { children: ReactNode }) {
     }
   }
 
+  // HikeViewer-derived planning fields (see designs/hikeviewer-integration.md) — a
+  // single patch covering name/activity/checkpointOpenTime/staff/planningJson, since
+  // CheckpointDetailsDialog edits all of them together as one form.
+  function updateCheckpointDetails(id: string, patch: Partial<CheckpointRecord>) {
+    setCheckpoints((current) => current.map((checkpoint) => (checkpoint.id === id ? { ...checkpoint, ...patch } : checkpoint)));
+    if (isSignedInRef.current) {
+      client.models.Checkpoint.update({ id, ...patch }).catch((error: unknown) => {
+        console.error('Failed to update checkpoint details', error);
+      });
+    }
+  }
+
   function removeCheckpoint(id: string) {
     const target = checkpointsRef.current.find((checkpoint) => checkpoint.id === id);
     if (target) {
@@ -171,7 +194,7 @@ export function CheckpointsProvider({ children }: { children: ReactNode }) {
 
   return (
     <CheckpointsContext.Provider
-      value={{ checkpoints, addCheckpointFromPhoto, addManualCheckpoint, setWaypointType, removeCheckpoint }}
+      value={{ checkpoints, addCheckpointFromPhoto, addManualCheckpoint, setWaypointType, updateCheckpointDetails, removeCheckpoint }}
     >
       {children}
     </CheckpointsContext.Provider>
