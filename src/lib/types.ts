@@ -61,6 +61,26 @@ export interface CheckpointPlanningData {
   challenge: CheckpointChallenge;
 }
 
+export const DEFAULT_CHECKPOINT_PLANNING: CheckpointPlanningData = {
+  what3words: '',
+  timeAllowed: '',
+  firstTeamArrival: '',
+  firstTeamDeparture: '',
+  slowestTeamEstimatedLegTime: '',
+  lastTeamArrival: '',
+  lastTeamDeparture: '',
+  siteDetails: {
+    description: '',
+    landowner: '',
+    hazards: '',
+    personsAtRisk: '',
+    riskControls: '',
+    mitigation: '',
+    specialInstructions: '',
+  },
+  challenge: { maxPoints: 0, timeLimitMinutes: 0 },
+};
+
 export interface CheckpointRecord {
   id: string;
   sequence: number;

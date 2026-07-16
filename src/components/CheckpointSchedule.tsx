@@ -1,7 +1,9 @@
+import { useRef } from 'react';
 import { useCheckpoints } from '../context/CheckpointsContext';
 import { useSettings } from '../context/SettingsContext';
 import { useMapRef } from '../context/MapContext';
 import { formatDistance, formatDurationMinutes, formatTargetSpeed } from '../lib/format';
+import { CheckpointDetailsDialog, type CheckpointDetailsDialogHandle } from './CheckpointDetailsDialog';
 import type { ScheduledCheckpoint, Settings } from '../lib/types';
 
 interface CheckpointScheduleProps {
@@ -26,11 +28,13 @@ function ViaRow({
   onZoom,
   onMakeCheckpoint,
   onRemove,
+  onEditDetails,
 }: {
   viaPoint: ScheduledCheckpoint;
   onZoom: () => void;
   onMakeCheckpoint: () => void;
   onRemove: () => void;
+  onEditDetails: () => void;
 }) {
   return (
     <article className="list-item checkpoint-row via-row">
@@ -42,6 +46,9 @@ function ViaRow({
       <div className="item-actions">
         <button type="button" onClick={onZoom}>
           Zoom
+        </button>
+        <button type="button" onClick={onEditDetails}>
+          Edit details
         </button>
         <button type="button" onClick={onMakeCheckpoint}>
           Make checkpoint
@@ -61,6 +68,7 @@ function CheckpointRow({
   onMakeVia,
   onRemove,
   onStartTimeChange,
+  onEditDetails,
 }: {
   checkpoint: ScheduledCheckpoint;
   settings: Settings;
@@ -68,6 +76,7 @@ function CheckpointRow({
   onMakeVia: () => void;
   onRemove: () => void;
   onStartTimeChange: (value: string) => void;
+  onEditDetails: () => void;
 }) {
   const isStart = checkpoint.kind === 'start';
   const isEnd = checkpoint.kind === 'end';
@@ -99,6 +108,11 @@ function CheckpointRow({
           Zoom
         </button>
         {!checkpoint.virtual && (
+          <button type="button" onClick={onEditDetails}>
+            Edit details
+          </button>
+        )}
+        {!checkpoint.virtual && (
           <button type="button" onClick={onMakeVia}>
             Make via
           </button>
@@ -117,6 +131,7 @@ export function CheckpointSchedule({ scheduledCheckpoints, onSelectCheckpoint }:
   const { setWaypointType, removeCheckpoint } = useCheckpoints();
   const { settings, updateSettings } = useSettings();
   const mapRef = useMapRef();
+  const checkpointDetailsDialogRef = useRef<CheckpointDetailsDialogHandle>(null);
 
   function zoomAndSelect(checkpoint: ScheduledCheckpoint) {
     onSelectCheckpoint(checkpoint.id);
@@ -141,6 +156,7 @@ export function CheckpointSchedule({ scheduledCheckpoints, onSelectCheckpoint }:
               onZoom={() => zoomAndSelect(viaPoint)}
               onMakeCheckpoint={() => setWaypointType(viaPoint.id, 'checkpoint')}
               onRemove={() => removeCheckpoint(viaPoint.id)}
+              onEditDetails={() => checkpointDetailsDialogRef.current?.open(viaPoint.id)}
             />
           ))}
           <CheckpointRow
@@ -150,9 +166,11 @@ export function CheckpointSchedule({ scheduledCheckpoints, onSelectCheckpoint }:
             onMakeVia={() => setWaypointType(checkpoint.id, 'via')}
             onRemove={() => removeCheckpoint(checkpoint.id)}
             onStartTimeChange={(value) => updateSettings({ startTime: value })}
+            onEditDetails={() => checkpointDetailsDialogRef.current?.open(checkpoint.id)}
           />
         </div>
       ))}
+      <CheckpointDetailsDialog ref={checkpointDetailsDialogRef} />
     </div>
   );
 }
