@@ -154,8 +154,14 @@ describe('EventContext (sign-in lifecycle)', () => {
 
     const { result } = renderHook(() => useEvent(), { wrapper });
     await waitFor(() => expect(result.current.event.name).toBe('Local Hike'));
+    // The initial value above is already correct straight from localStorage, before
+    // the async sign-in check even resolves — wait for the sign-in effect to actually
+    // run (observeQuery gets called only once isSignedIn is true) before calling
+    // updateEvent below, otherwise it can race ahead of sign-in and be treated as a
+    // signed-out edit, persisting locally under the wrong baseline.
+    await waitFor(() => expect(client.models.Event.observeQuery).toHaveBeenCalled());
 
-    // Simulate a cross-device update arriving via observeQuery while signed in.
+    // Simulate a cross-device update arriving while signed in.
     act(() => {
       result.current.updateEvent({ name: 'Cloud-updated Hike' });
     });

@@ -6,6 +6,7 @@ import { CheckpointSchedule } from './components/CheckpointSchedule';
 import { WarningsPanel } from './components/WarningsPanel';
 import { ExportButtons } from './components/ExportButtons';
 import { SettingsDialog, type SettingsDialogHandle } from './components/SettingsDialog';
+import { EventDetailsDialog, type EventDetailsDialogHandle } from './components/EventDetailsDialog';
 import { AccountButton } from './components/AccountButton';
 import { useRoutes } from './context/RoutesContext';
 import { useCheckpoints } from './context/CheckpointsContext';
@@ -22,6 +23,7 @@ export function App() {
   const { settings, updateSettings } = useSettings();
   const mapRef = useMapRef();
   const settingsDialogRef = useRef<SettingsDialogHandle>(null);
+  const eventDialogRef = useRef<EventDetailsDialogHandle>(null);
   const [selectedCheckpointId, setSelectedCheckpointId] = useState<string | null>(null);
 
   const scheduledCheckpoints = useMemo(
@@ -50,6 +52,15 @@ export function App() {
             <p>Import GPX routes and geotagged checkpoint photos.</p>
           </div>
           <AccountButton />
+          <button
+            type="button"
+            className="icon-button"
+            title="Event details"
+            aria-label="Event details"
+            onClick={() => eventDialogRef.current?.open()}
+          >
+            ☰
+          </button>
           <button type="button" className="icon-button" title="Fit all map data" aria-label="Fit all map data" onClick={handleFitAll}>
             ⌖
           </button>
@@ -106,6 +117,7 @@ export function App() {
       </aside>
 
       <SettingsDialog ref={settingsDialogRef} />
+      <EventDetailsDialog ref={eventDialogRef} />
     </main>
   );
 }
